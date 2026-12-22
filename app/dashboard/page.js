@@ -19,45 +19,57 @@ export default function Dashboard() {
         const data = await res.json();
         if (!stop) { setProviders(data.providers); setError(''); }
       } catch { if (!stop) setError('Could not refresh. Retrying…'); }
-      if (!stop) timer = setTimeout(load, 3000); // real-time updates by polling
+      if (!stop) timer = setTimeout(load, 3000);
     }
     load();
     return () => { stop = true; clearTimeout(timer); };
   }, [q, service, pages]);
 
+  const sum = (key) => providers?.reduce((total, p) => total + p[key], 0) ?? 0;
+
   return (
     <>
       <h1>Provider dashboard</h1>
-      <div className="row">
-        <input placeholder="Search leads" value={q} onChange={(e) => { setQ(e.target.value); setPages({}); }} />
+      <p className="lead">Updates every 3 seconds.</p>
+      <div className="stats">
+        <div className="card"><b>{sum('total')}</b>Assignments so far</div>
+        <div className="card"><b>{sum('remaining')}</b>Open quota slots</div>
+        <div className="card"><b>{providers?.filter((p) => p.active).length ?? 0}</b>Active providers</div>
+      </div>
+      <div className="row toolbar">
+        <input placeholder="Search name, mobile, city or description" value={q} onChange={(e) => { setQ(e.target.value); setPages({}); }} />
         <select value={service} onChange={(e) => { setService(e.target.value); setPages({}); }}>
           <option value="">All services</option>
           {[1, 2, 3].map((n) => <option key={n} value={n}>Service {n}</option>)}
         </select>
       </div>
-      <p role="status">{error || (!providers && 'Loading…')}</p>
+      {(error || !providers) && <p className="notice">{error || 'Loading…'}</p>}
       <div className="grid">
         {providers?.map((p) => (
-          <section key={p.id}>
-            <h2>{p.name}{!p.active && ' (inactive)'}</h2>
-            <p>Services: {p.services.join(', ')}<br />Monthly quota: {p.quota}, remaining: <b>{p.remaining}</b><br />
-              Total leads received: <b>{p.total}</b>{p.subscribed && <><br />Subscription active</>}</p>
+          <div className="card" key={p.id}>
+            <div className="row between">
+              <h2>{p.name}</h2>
+              <span className={p.active ? 'tag' : 'tag bad'}>{p.active ? (p.subscribed ? 'Subscribed' : 'Active') : 'Inactive'}</span>
+            </div>
+            <small>Services {p.services.join(' and ')}</small>
+            <meter min="0" max={p.quota} value={p.remaining} />
+            <div>{p.remaining} of {p.quota} remaining, {p.total} received in total</div>
             <ul>
               {p.leads.map((l) => (
                 <li key={l._id}>
-                  <b>{l.name}</b>, {l.mobile}, {l.city}<br />
-                  Service {l.service}: {l.description}<br />
-                  <small>{new Date(l.createdAt).toLocaleString()} (email {l.notify})</small>
+                  <div className="row between"><b>{l.name}</b><span className="tag">Service {l.service}</span></div>
+                  {l.mobile}, {l.city}<br />{l.description}<br />
+                  <small>{new Date(l.createdAt).toLocaleString()}, email {l.notify}</small>
                 </li>
               ))}
-              {!p.leads.length && <li>No leads to show.</li>}
+              {!p.leads.length && <li><small>No leads yet. Submit an enquiry to see it here.</small></li>}
             </ul>
-            <div className="row">
-              <button disabled={p.page <= 1} onClick={() => setPages({ ...pages, [p.id]: p.page - 1 })}>Previous</button>
-              <span>{p.page} of {p.pages}</span>
-              <button disabled={p.page >= p.pages} onClick={() => setPages({ ...pages, [p.id]: p.page + 1 })}>Next</button>
+            <div className="row between">
+              <button className="ghost" disabled={p.page <= 1} onClick={() => setPages({ ...pages, [p.id]: p.page - 1 })}>Previous</button>
+              <small>Page {p.page} of {p.pages}</small>
+              <button className="ghost" disabled={p.page >= p.pages} onClick={() => setPages({ ...pages, [p.id]: p.page + 1 })}>Next</button>
             </div>
-          </section>
+          </div>
         ))}
       </div>
     </>
