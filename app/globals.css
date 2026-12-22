@@ -38,4 +38,7 @@ ul{list-style:none;padding:0;margin:12px 0}
 li{border-top:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}
 small{color:var(--muted)}
 pre{background:var(--ink);color:#e6edf7;border-radius:12px;padding:16px;overflow:auto;max-height:460px}
-@media(max-width:760px){.split{grid-template-columns:1fr}}
+@media(max-width:760px){.split{grid-template-columns:1fr}}.table{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600}

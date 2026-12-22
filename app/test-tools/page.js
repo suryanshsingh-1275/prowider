@@ -8,19 +8,52 @@ const groups = {
   'Simulate problems': { toggleActive: 'Toggle provider active', toggleEmailFailure: 'Toggle email failure' },
 };
 
+const names = { provider: 'Provider', remaining: 'Slots left', active: 'Active', name: 'Customer', mobile: 'Mobile', service: 'Service', reason: 'Reason', error: 'Error', attempts: 'Attempts', type: 'Event', result: 'Result', createdAt: 'Time', call: 'Call', status: 'Status', outcome: 'Outcome', requested: 'Requested', allocated: 'Allocated', pending: 'Pending', errors: 'Errors', stillPending: 'Still pending', sent: 'Sent', failed: 'Failed', emailsFail: 'Email failure on' };
+const hidden = ['_id', '__v', 'updatedAt', 'payment', 'eventId', 'lead'];
+
+const show = (k, v) => {
+  if (typeof v === 'boolean') return v ? 'Yes' : 'No';
+  if (Array.isArray(v)) return v.length ? v.join(', ') : 'None';
+  return k === 'createdAt' ? new Date(v).toLocaleString() : String(v ?? '');
+};
+
+function Result({ data }) {
+  if (!data) return <p className="notice">Results appear here.</p>;
+  if (data.error) return <p className="notice bad">{data.error}</p>;
+  let r = data.result;
+  if (['success', 'failed', 'duplicate', 'invalid'].includes(data.action))
+    r = r.map((c, i) => ({ call: i + 1, status: c.status, outcome: c.body.error || c.body.message || c.body.result }));
+
+  if (!Array.isArray(r)) return (
+    <div className="stats">
+      {Object.entries(r).map(([k, v]) => <div className="card" key={k}><b>{show(k, v)}</b>{names[k] || k}</div>)}
+    </div>
+  );
+  if (!r.length) return <p className="notice">Nothing to show.</p>;
+  const cols = Object.keys(r[0]).filter((k) => !hidden.includes(k));
+  return (
+    <div className="card table">
+      <table>
+        <thead><tr>{cols.map((c) => <th key={c}>{names[c] || c}</th>)}</tr></thead>
+        <tbody>{r.map((row, i) => <tr key={i}>{cols.map((c) => <td key={c}>{show(c, row[c])}</td>)}</tr>)}</tbody>
+      </table>
+    </div>
+  );
+}
+
 export default function TestTools() {
   const [key, setKey] = useState('');
   const [providerId, setProvider] = useState(1);
   const [service, setService] = useState('');
-  const [out, setOut] = useState('Results appear here.');
+  const [out, setOut] = useState(null);
   const [busy, setBusy] = useState(false);
 
   async function run(action) {
-    setBusy(true); setOut('Working…');
+    setBusy(true); setOut(null);
     try {
       const res = await fetch('/api/tools', { method: 'POST', headers: { 'x-admin-key': key }, body: JSON.stringify({ action, providerId, service }) });
-      setOut(JSON.stringify(await res.json(), null, 2));
-    } catch (e) { setOut(e.message); }
+      setOut(await res.json());
+    } catch (e) { setOut({ error: e.message }); }
     setBusy(false);
   }
 
@@ -49,7 +82,7 @@ export default function TestTools() {
         ))}
       </div>
       <h2 style={{ marginTop: 24 }}>Result</h2>
-      <pre aria-live="polite">{out}</pre>
+      <div aria-live="polite">{busy ? <p className="notice">Working…</p> : <Result data={out} />}</div>
     </>
   );
 }

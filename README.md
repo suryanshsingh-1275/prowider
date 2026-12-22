@@ -19,4 +19,4 @@ Create a free MongoDB Atlas cluster, add a database user, and allow network acce
 2. Enter `MONGODB_URI`, `ADMIN_KEY`, `WEBHOOK_SECRET`.
 3. Deploy, then open `/api/health` and `/dashboard`.
 
-Live demo: add your Render URL here.
+Live demo: https://prowider-5o3v.onrender.com
