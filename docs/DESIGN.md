@@ -16,3 +16,6 @@ Quota counts reset at the start of each UTC month.
 
 ## Webhook safety
 The HMAC signature of the raw body is compared in constant time. The unique eventId is stored in the same transaction as the payment update, and only a pending payment can change, so a repeat call cannot reset quota again. Subscription state changes only through the webhook handler.
+
+## Recovery
+Emails are sent after commit. A failure is recorded on the assignment and can be retried without creating assignments. Sending is simulated. If the process stops before sending, the status stays `pending` and retry picks it up.
