@@ -1,12 +1,11 @@
 'use client';
 import { useState } from 'react';
 
-const buttons = {
-  generate1: 'Generate a test lead', generate10: 'Generate 10 at once', generate20: 'Generate 20 at once',
-  success: 'Successful payment', failed: 'Failed payment', duplicate: 'Duplicate webhook', invalid: 'Invalid signature',
-  quotas: 'View quotas', pending: 'View pending leads', failures: 'View failed emails', events: 'Payment history',
-  retryAllocations: 'Retry allocations', retryNotifications: 'Retry emails',
-  toggleActive: 'Toggle provider active', toggleEmailFailure: 'Toggle email failure',
+const groups = {
+  'Leads': { generate1: 'Generate 1 lead', generate10: 'Generate 10 at once', generate20: 'Generate 20 at once' },
+  'Payments': { success: 'Successful payment', failed: 'Failed payment', duplicate: 'Duplicate webhook', invalid: 'Invalid signature', events: 'Payment history' },
+  'Status and recovery': { quotas: 'View quotas', pending: 'View pending leads', retryAllocations: 'Retry allocations', failures: 'View failed emails', retryNotifications: 'Retry emails' },
+  'Simulate problems': { toggleActive: 'Toggle provider active', toggleEmailFailure: 'Toggle email failure' },
 };
 
 export default function TestTools() {
@@ -28,7 +27,8 @@ export default function TestTools() {
   return (
     <>
       <h1>Test tools</h1>
-      <div className="row">
+      <p className="lead">Enter the admin key, then run any action.</p>
+      <div className="row toolbar">
         <input type="password" placeholder="Admin key" value={key} onChange={(e) => setKey(e.target.value)} />
         <select value={providerId} onChange={(e) => setProvider(e.target.value)}>
           {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => <option key={n} value={n}>Provider {n}</option>)}
@@ -38,10 +38,18 @@ export default function TestTools() {
           {[1, 2, 3].map((n) => <option key={n} value={n}>Service {n}</option>)}
         </select>
       </div>
-      <div className="row">
-        {Object.entries(buttons).map(([a, label]) => <button key={a} disabled={busy} onClick={() => run(a)}>{label}</button>)}
+      <div className="grid">
+        {Object.entries(groups).map(([title, actions]) => (
+          <div className="card" key={title}>
+            <h3>{title}</h3>
+            <div className="row">
+              {Object.entries(actions).map(([a, label]) => <button className="ghost" key={a} disabled={busy} onClick={() => run(a)}>{label}</button>)}
+            </div>
+          </div>
+        ))}
       </div>
-      <pre>{out}</pre>
+      <h2 style={{ marginTop: 24 }}>Result</h2>
+      <pre aria-live="polite">{out}</pre>
     </>
   );
 }
