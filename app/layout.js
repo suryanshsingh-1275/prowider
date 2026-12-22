@@ -1,0 +1,13 @@
+import './globals.css';
+export const metadata = { title: 'Prowider', description: 'Lead generation and distribution' };
+
+export default function Layout({ children }) {
+  return (
+    <html lang="en">
+      <body>
+        <nav><a href="/">Prowider</a><a href="/request-service">Request service</a><a href="/dashboard">Dashboard</a><a href="/test-tools">Test tools</a></nav>
+        <main>{children}</main>
+      </body>
+    </html>
+  );
+}
