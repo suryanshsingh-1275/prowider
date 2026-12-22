@@ -13,7 +13,9 @@ export async function GET(req) {
   if (q) filter.$or = ['name', 'mobile', 'city', 'description'].map((k) => ({ [k]: new RegExp(q, 'i') }));
   const ids = filter.service || q ? (await Lead.find(filter).select('_id')).map((l) => l._id) : null;
 
-  const providers = await Promise.all((await Provider.find().sort({ _id: 1 })).map(async (p) => {
+  // Show only the providers who offer the selected service
+  const who = filter.service ? { services: filter.service } : {};
+  const providers = await Promise.all((await Provider.find(who).sort({ _id: 1 })).map(async (p) => {
     const match = { provider: p._id, ...(ids && { lead: { $in: ids } }) };
     const [total, matching] = await Promise.all([Assignment.countDocuments({ provider: p._id }), Assignment.countDocuments(match)]);
     const pages = Math.max(1, Math.ceil(matching / 5));
