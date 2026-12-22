@@ -6,3 +6,10 @@
 - leads: unique index (mobile, service); status `allocated` or `pending` with a reason
 - assignments: unique index (lead, provider); email status and attempts
 - payments, paymentevents (unique eventId), settings
+
+## Distribution and concurrency
+Lead, three assignments, quota counters and rotation cursor are written in one MongoDB transaction, so nothing is partial. Each transaction first increments a shared lock document, so concurrent allocations conflict and are retried instead of reading stale quotas. A per-process queue reduces those conflicts. Unique indexes block duplicate leads and assignments.
+
+Mandatory providers are checked first. If one is inactive or out of quota, or three eligible providers cannot be found, the lead is saved as pending with the reason. The rest are picked round-robin from the stored cursor, skipping ineligible providers.
+
+Quota counts reset at the start of each UTC month.
