@@ -1,28 +1,23 @@
-const rules = [
-  ['Service 1', 'Provider 1', 'Two of providers 2, 3, 4'],
-  ['Service 2', 'Provider 5', 'Two of providers 6, 7, 8'],
-  ['Service 3', 'Providers 1 and 4', 'One of providers 2, 3, 5, 6, 7, 8'],
+const steps = [
+  ['1. Send your enquiry', 'Fill in your name, number, city and the service you need.'],
+  ['2. We match providers', 'Three eligible providers are picked using fixed and rotating rules.'],
+  ['3. They see it live', 'The lead appears on their dashboard within seconds.'],
 ];
 
 export default function Home() {
   return (
     <>
       <div className="hero">
-        <h1>Send an enquiry, reach three providers</h1>
-        <p>Tell us what you need. We pass it to three service providers automatically.</p>
+        <h1>One enquiry, three service providers</h1>
+        <p>Tell us what you need and we send it to the right providers automatically.</p>
         <div className="row">
           <a className="btn" href="/request-service">Request a service</a>
-          <a className="btn alt" href="/dashboard">View dashboard</a>
+          <a className="btn ghost" href="/dashboard">View dashboard</a>
         </div>
       </div>
-      <h2>Who receives your enquiry</h2>
       <div className="grid">
-        {rules.map(([service, fixed, rotating]) => (
-          <section key={service}>
-            <h3>{service}</h3>
-            <p><b>Always:</b> {fixed}</p>
-            <p><b>In rotation:</b> {rotating}</p>
-          </section>
+        {steps.map(([title, text]) => (
+          <div className="card" key={title}><h3>{title}</h3><p>{text}</p></div>
         ))}
       </div>
     </>
