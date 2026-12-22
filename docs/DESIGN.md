@@ -13,3 +13,6 @@ Lead, three assignments, quota counters and rotation cursor are written in one M
 Mandatory providers are checked first. If one is inactive or out of quota, or three eligible providers cannot be found, the lead is saved as pending with the reason. The rest are picked round-robin from the stored cursor, skipping ineligible providers.
 
 Quota counts reset at the start of each UTC month.
+
+## Webhook safety
+The HMAC signature of the raw body is compared in constant time. The unique eventId is stored in the same transaction as the payment update, and only a pending payment can change, so a repeat call cannot reset quota again. Subscription state changes only through the webhook handler.
